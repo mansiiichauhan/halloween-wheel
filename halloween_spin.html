@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spin the Spooky Wheel</title>
+<style>
+  body {
+    background: radial-gradient(circle, #000 60%, #111);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: 'Creepster', cursive;
+    overflow: hidden;
+  }
+  h1 { font-size: 3em; text-shadow: 0 0 20px red; }
+  .wheel {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    border: 10px solid #f90;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 30px red;
+    transition: transform 5s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .segment {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    background: orange;
+    transform-origin: 100% 100%;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  .pin {
+    width: 0; height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-bottom: 30px solid #fff;
+    position: absolute;
+    top: -10px;
+    left: calc(50% - 15px);
+  }
+  #spinBtn {
+    margin-top: 40px;
+    background: #f90;
+    color: #000;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.2em;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Creepster', cursive;
+  }
+  #popup {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  #popup.visible {
+    visibility: visible;
+    opacity: 1;
+  }
+  #popup img { width: 180px; animation: pop 1s ease forwards; }
+  #popup h2 { font-size: 2em; color: #fff; text-align: center; margin-top: 20px; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+</style>
+</head>
+<body>
+  <h1>🎃 Spin the Spooky Wheel 🎃</h1>
+  <div class="pin"></div>
+  <div id="wheel" class="wheel"></div>
+  <button id="spinBtn">SPIN</button>
+  <div id="popup">
+    <img id="character" src="" alt="">
+    <h2 id="message"></h2>
+  </div>
+
+<script>
+const offers = [
+  { label: '10% OFF', char: 'https://i.postimg.cc/260ThRdC/horror-film-annabelle-the-conjuring-ed-and-lorraine-warren-png-favpng-FSp3t-Gr-Aj-Bn-L3-Zum6-HNs3e-EJt.jpg', msg: 'Anabelle grants you 10% off!' },
+  { label: '15% OFF', char: 'https://i.postimg.cc/T2kHWmQJ/26-266118-png-chucky-transparent-png.png', msg: 'Chucky slashes 15% off your price!' },
+  { label: '20% OFF', char: 'https://i.postimg.cc/CLQt9Dqz/png-clipart-the-nun-demon-nun-valac-painting-the-conjuring-painting-canvas-fictional-character-thumb.png', msg: 'The Nun blesses you with 20% off!' },
+  { label: 'Better Luck', char: 'https://i.postimg.cc/7L7p36bZ/21-217719-pennywise-png-transparent-png.png', msg: 'Pennywise says... better luck next time 😈' }
+];
+
+const wheel = document.getElementById('wheel');
+const popup = document.getElementById('popup');
+const message = document.getElementById('message');
+const character = document.getElementById('character');
+
+// Create wheel segments
+offers.forEach((offer, i) => {
+  const seg = document.createElement('div');
+  seg.className = 'segment';
+  seg.style.background = ['#f39c12', '#e74c3c', '#8e44ad', '#2ecc71'][i];
+  seg.style.transform = `rotate(${i * 90}deg)`;
+  wheel.appendChild(seg);
+});
+
+let spinning = false;
+
+document.getElementById('spinBtn').onclick = () => {
+  if (spinning) return;
+  spinning = true;
+
+  const deg = 1440 + Math.floor(Math.random() * 360); // random spin
+  wheel.style.transform = `rotate(${deg}deg)`;
+
+  setTimeout(() => {
+    const actualDeg = deg % 360;
+    const index = Math.floor((360 - actualDeg) / 90) % 4;
+    const offer = offers[index];
+
+    message.textContent = offer.msg;
+    character.src = offer.char;
+    popup.classList.add('visible');
+    spinning = false;
+  }, 5000);
+};
+
+popup.onclick = () => popup.classList.remove('visible');
+</script>
+</body>
+</html>
